@@ -31,8 +31,9 @@ func answer(q *quiz.Quiz) http.HandlerFunc {
 
 		var resp struct {
 			Correct bool `json:"correct"`
+			HasMore bool `json:"hasMore"`
 		}
-		resp.Correct = q.Check(req.Answer)
+		resp.Correct, resp.HasMore = q.Check(req.Answer)
 		writeJSON(w, http.StatusOK, resp)
 	}
 }

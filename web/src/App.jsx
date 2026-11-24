@@ -4,11 +4,15 @@ import { submitAnswer } from './api.js'
 export default function App() {
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
+  // The quiz is assumed to have a question at startup, so the field stays until the server says otherwise.
+  const [hasMore, setHasMore] = useState(true)
 
   async function handleSubmit(e) {
     e.preventDefault()
     try {
-      if (await submitAnswer(answer)) {
+      const res = await submitAnswer(answer)
+      setHasMore(res.hasMore)
+      if (res.correct) {
         setAnswer('')
         setMessage('')
       } else {
@@ -21,14 +25,16 @@ export default function App() {
 
   return (
     <main className="card">
-      <form onSubmit={handleSubmit}>
-        <input
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-          placeholder="Ответ"
-          autoFocus
-        />
-      </form>
+      {hasMore && (
+        <form onSubmit={handleSubmit}>
+          <input
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="Ответ"
+            autoFocus
+          />
+        </form>
+      )}
       {message && <p className="message">{message}</p>}
     </main>
   )

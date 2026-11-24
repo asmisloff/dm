@@ -32,15 +32,16 @@ func Load(path string) (*Quiz, error) {
 }
 
 // Check reports whether the answer is correct for the current question and, if so, moves on to the next one.
-func (q *Quiz) Check(answer string) bool {
+// hasMore tells whether a question remains afterwards.
+func (q *Quiz) Check(answer string) (correct, hasMore bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	if q.index >= len(q.answers) || normalize(answer) != q.answers[q.index] {
-		return false
+	correct = q.index < len(q.answers) && normalize(answer) == q.answers[q.index]
+	if correct {
+		q.index++
 	}
-	q.index++
-	return true
+	return correct, q.index < len(q.answers)
 }
 
 // normalize lowercases the input and strips the whitespace around it.

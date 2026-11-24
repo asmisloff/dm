@@ -1,4 +1,5 @@
-// Sends the player's answer; resolves to true when it was correct.
+// Sends the player's answer; resolves to { correct, hasMore }, where hasMore tells
+// whether a question remains.
 export async function submitAnswer(answer) {
   const res = await fetch('/api/answer', {
     method: 'POST',
@@ -8,6 +9,5 @@ export async function submitAnswer(answer) {
   if (!res.ok) {
     throw new Error(`${res.status} ${res.statusText}`)
   }
-  const data = await res.json()
-  return data.correct
+  return res.json()
 }
