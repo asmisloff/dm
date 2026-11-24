@@ -1,4 +1,4 @@
-// Package server wires the HTTP routes: the answer API and the embedded frontend.
+// Package server wires the HTTP routes: the JSON API and the embedded frontend.
 package server
 
 import (
@@ -14,9 +14,16 @@ import (
 // New returns the HTTP handler for the quiz q.
 func New(q *quiz.Quiz) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/state", getState(q))
 	mux.HandleFunc("POST /api/answer", answer(q))
 	mux.Handle("GET /", http.FileServerFS(web.Dist))
 	return logRequests(mux)
+}
+
+func getState(q *quiz.Quiz) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, q.State())
+	}
 }
 
 func answer(q *quiz.Quiz) http.HandlerFunc {
@@ -29,11 +36,12 @@ func answer(q *quiz.Quiz) http.HandlerFunc {
 			return
 		}
 
-		var resp struct {
-			Correct bool `json:"correct"`
-			HasMore bool `json:"hasMore"`
-		}
-		resp.Correct, resp.HasMore = q.Check(req.Answer)
+		state, correct := q.Check(req.Answer)
+		resp := struct {
+			Correct bool     `json:"correct"`
+			HasMore bool     `json:"hasMore"`
+			Solved  []string `json:"solved"`
+		}{Correct: correct, HasMore: state.HasMore, Solved: state.Solved}
 		writeJSON(w, http.StatusOK, resp)
 	}
 }

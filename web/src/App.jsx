@@ -1,17 +1,25 @@
-import { useState } from 'react'
-import { submitAnswer } from './api.js'
+import { useEffect, useState } from 'react'
+import { fetchState, submitAnswer } from './api.js'
+
+// The quiz is assumed to have a question at startup, so the field is shown until the server says otherwise.
+const initialState = { hasMore: true, solved: [] }
 
 export default function App() {
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
-  // The quiz is assumed to have a question at startup, so the field stays until the server says otherwise.
-  const [hasMore, setHasMore] = useState(true)
+  const [quiz, setQuiz] = useState(initialState)
+
+  useEffect(() => {
+    fetchState()
+      .then(setQuiz)
+      .catch((err) => setMessage(err.message))
+  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()
     try {
       const res = await submitAnswer(answer)
-      setHasMore(res.hasMore)
+      setQuiz({ hasMore: res.hasMore, solved: res.solved })
       if (res.correct) {
         setAnswer('')
         setMessage('')
@@ -25,7 +33,7 @@ export default function App() {
 
   return (
     <main className="card">
-      {hasMore && (
+      {quiz.hasMore && (
         <form onSubmit={handleSubmit}>
           <input
             value={answer}
@@ -36,6 +44,13 @@ export default function App() {
         </form>
       )}
       {message && <p className="message">{message}</p>}
+      {quiz.solved.length > 0 && (
+        <ul className="solved">
+          {quiz.solved.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      )}
     </main>
   )
 }

@@ -42,3 +42,8 @@ input:focus {
   margin: 0.75rem 0 0;
   color: #dc2626;
 }
+
+.solved {
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+}
