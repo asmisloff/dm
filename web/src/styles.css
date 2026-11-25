@@ -11,21 +11,28 @@
 
 body {
   margin: 0;
+  /* On mobile, 100vh is taller than the visible area while the browser toolbars are shown. */
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 1rem;
 }
 
+/* #root wraps the app; as the grid item it would shrink the card to its content width instead of the track width. */
+#root {
+  display: contents;
+}
+
 .card {
   width: min(480px, 100%);
-  padding: 2rem;
+  padding: clamp(1.25rem, 6vw, 2rem);
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-/* The UA stylesheet greys out disabled inputs; solved answers must look identical to the answer field. */
+/* The UA stylesheet dims disabled inputs and iOS fades them (opacity: 0.4), so the base look is declared for both states. */
 input,
 input:disabled {
   width: 100%;
@@ -35,6 +42,7 @@ input:disabled {
   background: #fff;
   border: 1px solid #d1d5db;
   border-radius: 8px;
+  opacity: 1;
 }
 
 input:focus {
@@ -51,4 +59,10 @@ input:focus {
   display: grid;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
+}
+
+.solved input {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #16a34a;
 }
