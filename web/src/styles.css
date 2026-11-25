@@ -50,6 +50,16 @@ input:focus {
   border-color: transparent;
 }
 
+.invalid {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.invalid:focus {
+  outline-color: #dc2626;
+}
+
 .message {
   margin: 0.75rem 0 0;
   color: #dc2626;
@@ -65,4 +75,54 @@ input:focus {
   color: #166534;
   background: #f0fdf4;
   border-color: #16a34a;
+}
+
+/* Behind everything: painted above the page background and below the in-flow card. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  top: -1rem;
+  left: var(--left);
+  animation: fall var(--duration) linear var(--delay) infinite;
+}
+
+.flake::before {
+  content: '';
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: var(--opacity);
+  animation: sway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 105vh);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-0.75rem);
+  }
+
+  to {
+    transform: translateX(0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake,
+  .flake::before {
+    animation-play-state: paused;
+  }
 }

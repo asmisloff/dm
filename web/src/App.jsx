@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchState, submitAnswer } from './api.js'
+import Snow from './Snow.jsx'
 
 // The quiz is assumed to have a question at startup, so the field is shown until the server says otherwise.
 const initialState = { hasMore: true, solved: [] }
@@ -24,6 +25,7 @@ function revealInView(el) {
 export default function App() {
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
+  const [invalid, setInvalid] = useState(false)
   const [quiz, setQuiz] = useState(initialState)
   const fieldRef = useRef(null)
 
@@ -43,38 +45,43 @@ export default function App() {
     try {
       const res = await submitAnswer(answer)
       setQuiz({ hasMore: res.hasMore, solved: res.solved })
-      if (res.correct) {
-        setAnswer('')
-        setMessage('')
-      } else {
-        setMessage('Неправильно')
-      }
+      setInvalid(!res.correct)
+      setMessage('')
+      if (res.correct) setAnswer('')
     } catch (err) {
       setMessage(err.message)
     }
   }
 
   return (
-    <main className="card">
-      {quiz.solved.length > 0 && (
-        <div className="solved">
-          {quiz.solved.map((item, i) => (
-            <input key={i} value={item} disabled />
-          ))}
-        </div>
-      )}
-      {quiz.hasMore && (
-        <form onSubmit={handleSubmit}>
-          <input
-            ref={fieldRef}
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Ответ"
-            autoFocus
-          />
-        </form>
-      )}
-      {message && <p className="message">{message}</p>}
-    </main>
+    <>
+      <Snow />
+      <main className="card">
+        {quiz.solved.length > 0 && (
+          <div className="solved">
+            {quiz.solved.map((item, i) => (
+              <input key={i} value={item} disabled />
+            ))}
+          </div>
+        )}
+        {quiz.hasMore && (
+          <form onSubmit={handleSubmit}>
+            <input
+              ref={fieldRef}
+              className={invalid ? 'invalid' : undefined}
+              aria-invalid={invalid}
+              value={answer}
+              onChange={(e) => {
+                setAnswer(e.target.value)
+                setInvalid(false)
+              }}
+              placeholder="Ответ"
+              autoFocus
+            />
+          </form>
+        )}
+        {message && <p className="message">{message}</p>}
+      </main>
+    </>
   )
 }
