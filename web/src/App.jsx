@@ -33,6 +33,13 @@ export default function App() {
 
   return (
     <main className="card">
+      {quiz.solved.length > 0 && (
+        <div className="solved">
+          {quiz.solved.map((item, i) => (
+            <input key={i} value={item} disabled />
+          ))}
+        </div>
+      )}
       {quiz.hasMore && (
         <form onSubmit={handleSubmit}>
           <input
@@ -44,13 +51,6 @@ export default function App() {
         </form>
       )}
       {message && <p className="message">{message}</p>}
-      {quiz.solved.length > 0 && (
-        <ul className="solved">
-          {quiz.solved.map((item, i) => (
-            <li key={i}>{item}</li>
-          ))}
-        </ul>
-      )}
     </main>
   )
 }

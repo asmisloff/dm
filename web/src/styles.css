@@ -25,10 +25,14 @@ body {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-input {
+/* The UA stylesheet greys out disabled inputs; solved answers must look identical to the answer field. */
+input,
+input:disabled {
   width: 100%;
   padding: 0.7rem 1rem;
   font: inherit;
+  color: inherit;
+  background: #fff;
   border: 1px solid #d1d5db;
   border-radius: 8px;
 }
@@ -44,6 +48,7 @@ input:focus {
 }
 
 .solved {
-  margin: 1rem 0 0;
-  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
