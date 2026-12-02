@@ -35,7 +35,6 @@ export default function App() {
       .catch((err) => setMessage(err.message))
   }, [])
 
-  // Each solved answer adds a field above and pushes the input further down the page.
   useEffect(() => {
     if (quiz.solved.length > 0 && fieldRef.current) revealInView(fieldRef.current)
   }, [quiz.solved.length])
