@@ -1,0 +1,12 @@
+services:
+  dm:
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      - type: bind
+        source: answers.json
+        target: /answers.json
+        read_only: true
+        bind:
+          create_host_path: false
