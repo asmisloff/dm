@@ -6,10 +6,10 @@ async function request(url, options) {
   return res.json()
 }
 
-// Current state of the quiz on the server: { hasMore, solved }.
+// Current state of the quiz on the server: { hasMore, slotCount, solved }.
 export const fetchState = () => request('/api/state')
 
-// Sends the player's answer; resolves to { correct, hasMore, solved }.
+// Sends the player's answer; resolves to { correct, hasMore, slotCount, solved }.
 export const submitAnswer = (answer) =>
   request('/api/answer', {
     method: 'POST',

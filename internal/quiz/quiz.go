@@ -15,8 +15,10 @@ type answer struct {
 }
 
 type Quiz struct {
-	mu      sync.Mutex
-	answers []answer
+	mu       sync.Mutex
+	warmup   string
+	warmedUp bool
+	answers  []answer
 
 	// index is the current question, the one the player is expected to answer now.
 	index int
@@ -27,22 +29,29 @@ type Quiz struct {
 
 // State is the part of the quiz shown to the player.
 type State struct {
-	HasMore bool  `json:"hasMore"`
-	Solved  []int `json:"solved"`
+	HasMore   bool  `json:"hasMore"`
+	SlotCount int   `json:"slotCount"`
+	Solved    []int `json:"solved"`
 }
 
-// Load reads the value and code of each answer from a JSON array.
+// Load reads the warmup and quiz answers from a JSON file.
 func Load(path string) (*Quiz, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 
-	var answers []answer
-	if err := json.Unmarshal(data, &answers); err != nil {
+	var config struct {
+		Warmup string   `json:"warmup"`
+		Quiz   []answer `json:"quiz"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	return &Quiz{answers: answers}, nil
+	if strings.TrimSpace(config.Warmup) == "" {
+		return nil, fmt.Errorf("%s: warmup answer is empty", path)
+	}
+	return &Quiz{warmup: config.Warmup, answers: config.Quiz}, nil
 }
 
 // State returns the current state.
@@ -54,11 +63,17 @@ func (q *Quiz) State() State {
 
 // Check reports whether the answer is correct for the current question. A correct answer is
 // recorded and moves the quiz on to the next question. It returns the state after that.
-func (q *Quiz) Check(answer string) (state State, correct bool) {
+func (q *Quiz) Check(guess string) (state State, correct bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	correct = q.index < len(q.answers) && normalize(answer) == q.answers[q.index].Value
+	guess = normalize(guess)
+	if !q.warmedUp {
+		q.warmedUp = guess == q.warmup
+		return q.snapshot(), q.warmedUp
+	}
+
+	correct = q.index < len(q.answers) && guess == q.answers[q.index].Value
 	if correct {
 		q.solved = append(q.solved, q.answers[q.index].Code)
 		q.index++
@@ -70,7 +85,11 @@ func (q *Quiz) Check(answer string) (state State, correct bool) {
 func (q *Quiz) snapshot() State {
 	solved := make([]int, len(q.solved))
 	copy(solved, q.solved)
-	return State{HasMore: q.index < len(q.answers), Solved: solved}
+	slotCount := 0
+	if q.warmedUp {
+		slotCount = len(q.answers)
+	}
+	return State{HasMore: !q.warmedUp || q.index < len(q.answers), SlotCount: slotCount, Solved: solved}
 }
 
 // normalize lowercases the input and strips the whitespace around it.

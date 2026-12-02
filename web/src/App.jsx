@@ -3,7 +3,7 @@ import { fetchState, submitAnswer } from './api.js'
 import Snow from './Snow.jsx'
 
 // The quiz is assumed to have a question at startup, so the field is shown until the server says otherwise.
-const initialState = { hasMore: true, solved: [] }
+const initialState = { hasMore: true, slotCount: 0, solved: [] }
 
 // Scrolls the element fully into view with minimal movement. The on-screen keyboard shrinks the visual
 // viewport but not the layout one, so scrollIntoView would leave the field hidden behind the keyboard.
@@ -36,14 +36,14 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (quiz.solved.length > 0 && fieldRef.current) revealInView(fieldRef.current)
-  }, [quiz.solved.length])
+    if (quiz.slotCount > 0 && fieldRef.current) revealInView(fieldRef.current)
+  }, [quiz.slotCount, quiz.solved.length])
 
   async function handleSubmit(e) {
     e.preventDefault()
     try {
       const res = await submitAnswer(answer)
-      setQuiz({ hasMore: res.hasMore, solved: res.solved })
+      setQuiz({ hasMore: res.hasMore, slotCount: res.slotCount, solved: res.solved })
       setInvalid(!res.correct)
       setMessage('')
       if (res.correct) setAnswer('')
@@ -56,10 +56,15 @@ export default function App() {
     <>
       <Snow />
       <main className="card">
-        {quiz.solved.length > 0 && (
+        {quiz.slotCount > 0 && (
           <div className="solved">
-            {quiz.solved.map((item, i) => (
-              <input key={i} value={item} disabled />
+            {Array.from({ length: quiz.slotCount }, (_, i) => (
+              <input
+                key={i}
+                className={i < quiz.solved.length ? 'filled' : undefined}
+                value={quiz.solved[i] ?? ''}
+                disabled
+              />
             ))}
           </div>
         )}
@@ -74,7 +79,7 @@ export default function App() {
                 setAnswer(e.target.value)
                 setInvalid(false)
               }}
-              placeholder="Ответ"
+              placeholder="Скажи слово, друг"
               autoFocus
             />
           </form>
