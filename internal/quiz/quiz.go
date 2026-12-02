@@ -9,31 +9,36 @@ import (
 	"sync"
 )
 
+type answer struct {
+	Value string `json:"value"`
+	Code  int    `json:"code"`
+}
+
 type Quiz struct {
 	mu      sync.Mutex
-	answers []string
+	answers []answer
 
 	// index is the current question, the one the player is expected to answer now.
 	index int
 
-	// solved holds the answers guessed correctly so far, in order.
-	solved []string
+	// solved holds the codes of the answers guessed correctly so far, in order.
+	solved []int
 }
 
 // State is the part of the quiz shown to the player.
 type State struct {
-	HasMore bool     `json:"hasMore"`
-	Solved  []string `json:"solved"`
+	HasMore bool  `json:"hasMore"`
+	Solved  []int `json:"solved"`
 }
 
-// Load reads the correct answers from a JSON file containing an array of strings.
+// Load reads the value and code of each answer from a JSON array.
 func Load(path string) (*Quiz, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 
-	var answers []string
+	var answers []answer
 	if err := json.Unmarshal(data, &answers); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -53,9 +58,9 @@ func (q *Quiz) Check(answer string) (state State, correct bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	correct = q.index < len(q.answers) && normalize(answer) == q.answers[q.index]
+	correct = q.index < len(q.answers) && normalize(answer) == q.answers[q.index].Value
 	if correct {
-		q.solved = append(q.solved, q.answers[q.index])
+		q.solved = append(q.solved, q.answers[q.index].Code)
 		q.index++
 	}
 	return q.snapshot(), correct
@@ -63,7 +68,7 @@ func (q *Quiz) Check(answer string) (state State, correct bool) {
 
 // snapshot copies the state so the caller does not share memory with the quiz; q.mu must be held.
 func (q *Quiz) snapshot() State {
-	solved := make([]string, len(q.solved))
+	solved := make([]int, len(q.solved))
 	copy(solved, q.solved)
 	return State{HasMore: q.index < len(q.answers), Solved: solved}
 }

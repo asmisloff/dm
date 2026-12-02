@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 
 // Falling snow behind the card. Every flake is a dot animated by CSS; the negative delay starts it mid-fall,
 // so the sky is populated at once and prefers-reduced-motion can simply pause the animation.
-const MAX_FLAKES = 100
-const FLAKES_PER_PX = 1 / 16
+const MAX_FLAKES = 200
+const FLAKES_PER_PX = 1 / 8
 const COLORS = ['#93c5fd', '#7dd3fc', '#a5b4fc']
 
 export default function Snow() {
@@ -11,7 +11,7 @@ export default function Snow() {
     const count = Math.min(MAX_FLAKES, Math.round(window.innerWidth * FLAKES_PER_PX))
     return Array.from({ length: count }, () => {
       const size = 3 + Math.random() * 5
-      const duration = 17 - size + Math.random() * 2
+      const duration = 34 - size + Math.random() * 2
       return {
         '--left': `${Math.random() * 100}%`,
         '--size': `${size}px`,

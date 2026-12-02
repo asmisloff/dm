@@ -38,10 +38,9 @@ func answer(q *quiz.Quiz) http.HandlerFunc {
 
 		state, correct := q.Check(req.Answer)
 		resp := struct {
-			Correct bool     `json:"correct"`
-			HasMore bool     `json:"hasMore"`
-			Solved  []string `json:"solved"`
-		}{Correct: correct, HasMore: state.HasMore, Solved: state.Solved}
+			Correct bool `json:"correct"`
+			quiz.State
+		}{Correct: correct, State: state}
 		writeJSON(w, http.StatusOK, resp)
 	}
 }
